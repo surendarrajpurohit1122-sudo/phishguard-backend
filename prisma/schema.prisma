@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String       @id @default(uuid())
+  name         String
+  email        String       @unique
+  passwordHash String
+  role         String       @default("employee")
+  department   String?
+  createdAt    DateTime     @default(now())
+  scans        Scan[]
+  quizResults  QuizResult[]
+}
+
+model Scan {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  type          String
+  inputContent  String
+  riskScore     Int?
+  verdict       String?
+  threatDetails Json?
+  scannedAt     DateTime @default(now())
+  threats       Threat[]
+}
+
+model Threat {
+  id          String   @id @default(uuid())
+  scanId      String
+  scan        Scan     @relation(fields: [scanId], references: [id])
+  threatType  String
+  severity    String
+  description String
+  detectedAt  DateTime @default(now())
+}
+
+model QuizQuestion {
+  id           String @id @default(uuid())
+  question     String
+  options      Json
+  correctIndex Int
+  difficulty   String @default("beginner")
+}
+
+model QuizResult {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+  score          Int
+  totalQuestions Int
+  percentage     Float
+  badgeEarned    String?
+  completedAt    DateTime @default(now())
+}
